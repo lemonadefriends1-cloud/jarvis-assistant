@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>JARVIS • Personal AI</title>
+<style>
+:root{--bg:#06101a;--panel:#0b1c2a;--line:#17465a;--cyan:#57e7ff;--muted:#8aa8b8;--white:#e9faff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12374a 0,#06101a 55%);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #17465a;position:sticky;top:0;background:#06101aee;backdrop-filter:blur(12px);z-index:2}
+.brand{letter-spacing:.22em;color:var(--cyan);font-size:19px;font-weight:800}.sub{font-size:10px;color:var(--muted);letter-spacing:.18em;margin-top:4px}.status{font-size:11px;color:#8ce8c0;border:1px solid #246c60;border-radius:30px;padding:7px 10px}
+main{max-width:850px;margin:auto;padding:16px 14px 120px}.hero{text-align:center;padding:18px 0 12px}
+.orb{width:128px;height:128px;margin:4px auto 16px;border-radius:50%;border:1px solid #39cbe8;box-shadow:0 0 18px #26c5e755,inset 0 0 25px #26c5e733;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#16465b,#071521 68%)}
+.orb:before,.orb:after{content:"";position:absolute;border:1px solid #3edfff66;border-radius:50%;inset:-9px;animation:pulse 4s infinite}.orb:after{inset:-18px;animation-delay:1s}@keyframes pulse{50%{transform:scale(1.08);opacity:.35}}
+.orb span{font-size:40px;color:var(--cyan);text-shadow:0 0 20px #4ce7ff}.hero h1{font-size:20px;letter-spacing:.12em;margin:0}.hero p{font-size:12px;color:var(--muted);margin:7px 0}
+.panel{background:linear-gradient(145deg,#0c2030,#081722);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 8px 30px #0003}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+button,select,input,textarea{font:inherit}button{background:#0e2c3d;color:var(--white);border:1px solid #216078;border-radius:11px;padding:12px 13px;font-weight:650;cursor:pointer;min-height:44px}button.primary{background:#0c5368;border-color:#3adcf6;color:white}button:active{transform:scale(.98)}button.small{padding:8px 10px;min-height:36px;font-size:12px}
+label{display:block;font-size:11px;letter-spacing:.1em;color:var(--muted);margin:10px 0 6px}input,select,textarea{width:100%;background:#06131e;color:var(--white);border:1px solid #1b4b60;border-radius:10px;padding:12px;outline:none}textarea{resize:vertical;min-height:50px;max-height:150px}
+.chat{height:40vh;min-height:240px;max-height:460px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{max-width:88%;padding:11px 13px;border-radius:13px;white-space:pre-wrap;line-height:1.45;font-size:14px}.user{align-self:flex-end;background:#10465b;border:1px solid #26748a}.bot{align-self:flex-start;background:#102432;border:1px solid #1d485b}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.sectionTitle{font-size:12px;letter-spacing:.15em;color:var(--cyan);margin:0 0 8px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tools button{font-size:12px}
+footer{position:fixed;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#06101af2;border-top:1px solid #17465a;backdrop-filter:blur(12px);z-index:3}
+.composer{max-width:850px;margin:auto;display:flex;gap:8px;align-items:end}.composer textarea{min-height:46px;max-height:100px;flex:1}.composer button{min-width:48px;padding:10px}
+#settings{display:none}.tiny{font-size:10px;color:#7393a4}.notice{border-left:3px solid #d9a94e;padding:9px 11px;background:#30271466;color:#e8d6aa;font-size:12px;border-radius:5px;line-height:1.45}
+@media(min-width:700px){.chat{height:430px}.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">J.A.R.V.I.S.</div><div class="sub">PERSONAL ASSISTANT SYSTEM</div></div><div class="status" id="status">● STANDBY</div></header>
+<main>
+<section class="hero"><div class="orb"><span>✧</span></div><h1>GOOD EVENING</h1><p id="greeting">Your assistant is ready when you are.</p></section>
+<section class="panel"><div class="row"><div><div class="sectionTitle">ASSISTANT MODE</div><select id="mode"><option value="general">General assistant</option><option value="arduino">Arduino & electronics specialist</option><option value="research">Research assistant</option><option value="smart">Smart home assistant</option></select></div><button class="small" id="settingsBtn">⚙ Settings</button></div></section>
+<section class="panel"><div class="sectionTitle">CONVERSATION</div><div class="chat" id="chat"><div class="msg bot">Hello. I am JARVIS. Connect your AI key in Settings, then ask me anything.</div></div><div class="row" style="margin-top:10px"><button id="micBtn">🎙 Speak</button><button id="stopBtn">■ Stop voice</button><button id="clearBtn">Clear chat</button></div></section>
+<section class="panel"><div class="sectionTitle">QUICK ACCESS</div><div class="tools">
+<button id="webBtn">⌕ Search the web</button><button id="arduinoBtn">⌘ Arduino help</button><button id="kasaBtn">⌂ Open Kasa</button><button id="memoryBtn">◷ My memory</button>
+</div><p class="muted" style="margin-bottom:0">Web search opens search results in a new tab. Kasa opens the Kasa app/site; direct device control needs a supported smart-home bridge.</p></section>
+<section class="panel" id="settings"><div class="sectionTitle">SYSTEM SETTINGS</div>
+<label>Gemini API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your key from Google AI Studio">
+<div class="row" style="margin-top:8px"><button class="primary" id="saveKey">Save on this iPad</button><button id="forgetKey">Forget key</button></div>
+<label>Voice replies</label><select id="voiceOn"><option value="yes">Speak replies aloud</option><option value="no">Text only</option></select>
+<label>Assistant name</label><input id="assistantName" value="JARVIS">
+<p class="notice">Security: this no-server demo stores the API key in this browser on this iPad and sends it directly to Google when you chat. Do not use a key you cannot afford to expose. For a public production website, use a secure backend instead.</p>
+<p class="muted">A free API tier may have usage limits and can change. Internet access is required. Your chat history is stored locally in this browser.</p>
+</section>
+<section class="panel"><div class="sectionTitle">SYSTEM STATUS</div><div class="muted" id="systemInfo">Browser voice support: checking…<br>Local memory: enabled<br>AI connection: not tested</div></section>
+</main>
+<footer><div class="composer"><textarea id="prompt" rows="1" placeholder="Ask JARVIS anything…"></textarea><button class="primary" id="send">➤</button></div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='jarvis_gemini_key', HIST='jarvis_chat_history', MEM='jarvis_memory';
+let history=JSON.parse(localStorage.getItem(HIST)||'[]');
+let recognition=null, listening=false;
+const supportedSpeech=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+$('systemInfo').innerHTML=`Browser speech recognition: ${supportedSpeech?'available (when Safari permits microphone access)':'not available here'}<br>Spoken replies: ${'speechSynthesis' in window?'available':'not available'}<br>Local memory: enabled<br>AI connection: add a key in Settings`;
+$('apiKey').value=localStorage.getItem(KEY)||'';
+function status(s){$('status').textContent='● '+s}
+function addMsg(text,who,save=true){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;if(save){history.push({role:who==='user'?'user':'model',text});history=history.slice(-24);localStorage.setItem(HIST,JSON.stringify(history));}}
+function restore(){if(history.length){$('chat').innerHTML='';history.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'bot');d.textContent=m.text;$('chat').appendChild(d)});$('chat').scrollTop=$('chat').scrollHeight}}
+restore();
+function speak(t){if($('voiceOn').value==='no'||!('speechSynthesis'in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.pitch=.95;speechSynthesis.speak(u)}
+function systemPrompt(){let mode=$('mode').value;let extra=mode==='arduino'?'Specialize in Arduino, ESP32, wiring, pin labels, safe power, and beginner-friendly complete code. Ask for board and parts when needed.':mode==='research'?'Act as a careful research assistant. Separate facts from uncertainty and suggest reliable sources.':mode==='smart'?'Help plan smart-home automations. Never claim to control devices unless an actual integration is connected.':'Be a capable, concise personal AI assistant called JARVIS.';return `You are JARVIS, a helpful personal assistant. ${extra} The user is chatting from an iPad. Be honest about capabilities and safety.`}
+async function send(text){text=(text||$('prompt').value).trim();if(!text)return; $('prompt').value='';addMsg(text,'user');const key=localStorage.getItem(KEY);if(!key){addMsg('Please open Settings and add your Gemini API key to activate my AI engine.','bot');return}status('PROCESSING');const wait=document.createElement('div');wait.className='msg bot';wait.textContent='Thinking…';$('chat').appendChild(wait);
+try{
+const contents=[];
+const recent=history.slice(-16);for(const m of recent)contents.push({role:m.role,parts:[{text:m.text}]});
+const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt()}]},contents,generationConfig:{temperature:.7,maxOutputTokens:1200}})});
+const data=await res.json();if(!res.ok)throw new Error(data.error?.message||`API error ${res.status}`);
+const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'I did not receive a text response.';wait.remove();addMsg(answer,'bot');speak(answer);status('ONLINE');
+}catch(e){wait.remove();addMsg('Connection error: '+e.message,'bot');status('CHECK CONNECTION')}}
+$('send').onclick=()=>send();$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('settingsBtn').onclick=()=>{$('settings').style.display=$('settings').style.display==='block'?'none':'block';$('settings').scrollIntoView({behavior:'smooth',block:'center'})};
+$('saveKey').onclick=()=>{localStorage.setItem(KEY,$('apiKey').value.trim());$('settings').style.display='none';addMsg('AI key saved on this iPad browser. You can now chat.','bot',false)};
+$('forgetKey').onclick=()=>{localStorage.removeItem(KEY);$('apiKey').value='';addMsg('Saved API key removed from this browser.','bot',false)};
+$('clearBtn').onclick=()=>{history=[];localStorage.removeItem(HIST);$('chat').innerHTML='<div class="msg bot">Conversation cleared.</div>'};
+$('stopBtn').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();if(recognition)recognition.stop();listening=false;status('STANDBY')};
+$('micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){addMsg('Speech recognition is not supported in this browser. Try Safari microphone dictation using the keyboard microphone.','bot',false);return}if(listening){recognition.stop();return}recognition=new SR();recognition.lang='en-CA';recognition.interimResults=false;recognition.onstart=()=>{listening=true;status('LISTENING')};recognition.onend=()=>{listening=false;status('STANDBY')};recognition.onerror=e=>addMsg('Microphone: '+e.error,'bot',false);recognition.onresult=e=>send(e.results[0][0].transcript);try{recognition.start()}catch(e){addMsg('Could not start microphone. Check Safari site permissions.','bot',false)}};
+$('webBtn').onclick=()=>{const q=prompt('What should I search for?');if(q)window.open('https://duckduckgo.com/?q='+encodeURIComponent(q),'_blank')};
+$('arduinoBtn').onclick=()=>{$('mode').value='arduino';$('prompt').value='Help me with my Arduino project. Ask me what board and components I am using.';$('prompt').focus()};
+$('kasaBtn').onclick=()=>window.open('https://www.kasasmart.com/','_blank');
+$('memoryBtn').onclick=()=>{let h=JSON.parse(localStorage.getItem(HIST)||'[]');let m=localStorage.getItem(MEM)||'No saved personal notes yet.';addMsg('Local conversation memory: '+h.length+' recent messages.\\nSaved notes: '+m,'bot',false)};
+$('greeting').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' • SYSTEM READY';
+</script>
+</body></html>
